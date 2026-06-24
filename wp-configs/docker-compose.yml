@@ -1,0 +1,95 @@
+services:
+  caddy-proxy:
+    image: caddy:2-alpine
+    container_name: caddy-proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro 
+    networks:
+      - core-network
+
+  gateway-portal:
+    image: nginx:alpine
+    container_name: gateway-portal
+    restart: always
+    volumes:
+      - ./site-data:/usr/share/nginx/html:ro
+    networks:
+      - core-network
+
+  production-wordpress:
+    image: wordpress:latest
+    container_name: production-wordpress
+    restart: always
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - wordpress_prod_data:/var/www/html
+    networks:
+      - core-network
+
+  dev-wordpress:
+    image: wordpress:latest
+    container_name: dev-wordpress
+    restart: always
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - wordpress_dev_data:/var/www/html
+      - ./wp-configs/wp-config-dev.php:/var/www/html/wp-config.php:ro
+    networks:
+      - core-network
+
+  master-db:
+    image: mysql:8.0
+    container_name: master-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "root_secure_password"
+      MYSQL_DATABASE: wordpress_prod
+      MYSQL_USER: wp_user
+      MYSQL_PASSWORD: "ABsbJLdb@09261971!!"
+    volumes:
+      - db_master_data:/var/lib/mysql
+    networks:
+      - core-network
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - core-network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_ARBITRARY: 1 
+      PMA_HOST: master-db
+    networks:
+      - core-network
+
+networks:
+  core-network:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  portainer_data:
+  db_master_data:
+  wordpress_prod_data:
+  wordpress_dev_data:

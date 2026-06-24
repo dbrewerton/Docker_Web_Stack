@@ -1,0 +1,36 @@
+http://localhost {
+    # Strip the /api prefix internally and append /hooks/ for the backend container
+    handle_path /api/* {
+        rewrite * /hooks{path}
+        reverse_proxy webhook-backend:9000
+    }
+
+    # Default fallback to your landing portal engine
+    handle {
+        reverse_proxy gateway-portal:80
+    }
+}
+
+http://prod.localhost {
+    reverse_proxy production-wordpress:80
+}
+
+http://dev.localhost {
+    reverse_proxy dev-wordpress:80
+}
+
+http://test.localhost {
+    reverse_proxy test-wordpress:80
+}
+
+http://staging.localhost {
+    reverse_proxy staging-wordpress:80
+}
+
+http://pma.localhost {
+    reverse_proxy phpmyadmin:80
+}
+
+http://portainer.localhost {
+    reverse_proxy portainer:9000
+}

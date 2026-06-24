@@ -1,0 +1,8 @@
+[
+  {
+    "id": "backup",
+    "execute-command": "/scripts/backup.sh",
+    "command-working-directory": "/backups",
+    "response-message": "On-demand snapshot successfully initiated."
+  }
+]

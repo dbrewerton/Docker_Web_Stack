@@ -1,0 +1,21 @@
+      - name: Copy Stack Configurations to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "docker-compose.yml,caddy/,nginx/"
+          # UPDATE THIS TARGET PATH:
+          target: "/home/${{ secrets.SERVER_USER }}/Docker/NewCaddy"
+
+      - name: Restart Docker Containers on Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            # UPDATE THIS DIRECTORY PATH:
+            cd /home/${{ secrets.SERVER_USER }}/Docker/NewCaddy
+            docker compose pull
+            docker compose up -d --remove-orphans
